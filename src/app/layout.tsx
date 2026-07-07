@@ -19,7 +19,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={cn("h-full overflow-hidden antialiased font-sans", figtree.variable)}>
+    <html lang="en" className={cn("h-dvh overflow-hidden antialiased font-sans", figtree.variable)}>
       <body className="min-h-full overflow-hidden flex flex-col">{children}</body>
     </html>
   );

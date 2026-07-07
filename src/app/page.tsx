@@ -127,11 +127,11 @@ function LogoWithInfo({
           the cursor can bridge from logo → card without a dead gap; enabling
           pointer events while active lets the links be clicked. */}
       <div
-        className={`absolute bottom-full left-0 w-max max-w-[80vw] pb-4 transition-opacity duration-200 ${
+        className={`transition-opacity duration-200 ${
           active
             ? "pointer-events-auto opacity-100"
             : "pointer-events-none opacity-0"
-        }`}
+        } fixed inset-x-6 bottom-28 max-w-none sm:absolute sm:inset-x-auto sm:bottom-full sm:left-0 sm:w-max sm:max-w-[80vw] sm:pb-4`}
       >
         <CompanyDetails company={company} />
       </div>
@@ -172,12 +172,12 @@ export default function Home() {
   const leave = () => setHovered(null);
 
   return (
-    <main className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden px-6 py-10">
+    <main className="relative flex min-h-dvh flex-col items-center justify-center overflow-hidden px-6 py-10">
       <h1 className="absolute left-6 top-6 text-lg font-medium tracking-tight sm:text-xl">
         Bensalem Research Corporation
       </h1>
 
-      <p className="absolute right-6 top-6 max-w-[45vw] text-right text-lg font-medium tracking-tight sm:text-xl">
+      <p className="absolute right-6 top-6 hidden max-w-[45vw] text-right text-lg font-medium tracking-tight sm:block sm:text-xl">
         {'"That the torch may burn forever bright"'}
       </p>
 
