@@ -1,65 +1,211 @@
+"use client";
+
+import { useEffect, useState, type ReactNode } from "react";
 import Image from "next/image";
 
-export default function Home() {
+const BUILD_MARKER = "centered-info-v5";
+
+type Company = {
+  name: string;
+  logo: string;
+  invertLogo?: boolean;
+  description: string;
+  founded: string;
+  website: string;
+  websiteLabel: string;
+  email: string;
+};
+
+const companies: Company[] = [
+  {
+    name: "numena",
+    logo: "/numena-logo.svg",
+    description: "Private-securities investment platform (Reg D 506(c)).",
+    founded: "September 2025",
+    website: "https://numena.finance",
+    websiteLabel: "numena.finance",
+    email: "rankin@numena.finance",
+  },
+  {
+    name: "WildcatIQ",
+    logo: "/wildcat-slim.png",
+    invertLogo: true,
+    description: "AI ops platform for independent oil & gas operators.",
+    founded: "June 2026",
+    website: "https://wildcatiq.ai",
+    websiteLabel: "wildcatiq.ai",
+    email: "rankin@wildcatiq.ai",
+  },
+];
+
+function ConcentricCircles() {
+  const count = 10;
+  const gap = 20;
+  const outer = count * gap;
+  const size = outer * 2 + 4;
+  const center = size / 2;
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
+    <svg
+      width={size}
+      height={size}
+      viewBox={`0 0 ${size} ${size}`}
+      className="max-h-[80vw] max-w-[80vw]"
+      aria-hidden
+    >
+      {Array.from({ length: count }, (_, i) => (
+        <circle
+          key={i}
+          cx={center}
+          cy={center}
+          r={(i + 1) * gap}
+          fill="none"
+          stroke="rgba(255,255,255,0.85)"
+          strokeWidth={1.5}
         />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+      ))}
+    </svg>
+  );
+}
+
+function CompanyDetails({ company }: { company: Company }) {
+  const rows: { label: string; value: ReactNode }[] = [
+    { label: "Description", value: company.description },
+    { label: "Founded", value: company.founded },
+    {
+      label: "Website",
+      value: (
+        <a
+          href={company.website}
+          target="_blank"
+          rel="noreferrer"
+          className="underline underline-offset-2 hover:text-white/70"
+        >
+          {company.websiteLabel}
+        </a>
+      ),
+    },
+    {
+      label: "Email",
+      value: (
+        <a
+          href={`mailto:${company.email}`}
+          className="underline underline-offset-2 hover:text-white/70"
+        >
+          {company.email}
+        </a>
+      ),
+    },
+  ];
+
+  return (
+    <dl className="text-left text-sm leading-relaxed text-white">
+      {rows.map(({ label, value }) => (
+        <div key={label}>
+          <dt className="inline text-white/60">{label}:</dt>{" "}
+          <dd className="inline">{value}</dd>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+      ))}
+    </dl>
+  );
+}
+
+function LogoWithInfo({
+  company,
+  active,
+  onEnter,
+  onLeave,
+}: {
+  company: Company;
+  active: boolean;
+  onEnter: () => void;
+  onLeave: () => void;
+}) {
+  return (
+    <div className="relative" onMouseEnter={onEnter} onMouseLeave={onLeave}>
+      {/* Info sits just above the logo, left edge aligned to the logo. The
+          `pb-4` (not a margin) keeps the panel's box flush with the logo so
+          the cursor can bridge from logo → card without a dead gap; enabling
+          pointer events while active lets the links be clicked. */}
+      <div
+        className={`absolute bottom-full left-0 w-max max-w-[80vw] pb-4 transition-opacity duration-200 ${
+          active
+            ? "pointer-events-auto opacity-100"
+            : "pointer-events-none opacity-0"
+        }`}
+      >
+        <CompanyDetails company={company} />
+      </div>
+
+      <div className="flex cursor-default items-center gap-2">
+        <Image
+          src={company.logo}
+          alt={`${company.name} logo`}
+          width={20}
+          height={20}
+          className={`h-5 w-auto object-contain${
+            company.invertLogo ? " invert" : ""
+          }`}
+        />
+        <span className="text-[1.5rem] font-medium leading-none tracking-tight">
+          {company.name}
+        </span>
+      </div>
     </div>
+  );
+}
+
+export default function Home() {
+  // The logo currently under the cursor (null when none).
+  const [hovered, setHovered] = useState<Company | null>(null);
+
+  useEffect(() => {
+    console.log(
+      `%c[bensalem] build=${BUILD_MARKER} — hydrated ✓`,
+      "color:#7CFC00;font-weight:bold",
+    );
+  }, []);
+
+  const enter = (c: Company) => () => {
+    console.log(`[hover] → ${c.name}`);
+    setHovered(c);
+  };
+  const leave = () => setHovered(null);
+
+  return (
+    <main className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden px-6 py-10">
+      <h1 className="absolute left-6 top-6 text-lg font-medium tracking-tight sm:text-xl">
+        Bensalem Research Corporation
+      </h1>
+
+      <p className="absolute right-6 top-6 max-w-[45vw] text-right text-lg font-medium tracking-tight sm:text-xl">
+        {'"That the torch may burn forever bright"'}
+      </p>
+
+      <div className="flex items-center justify-center">
+        <ConcentricCircles />
+      </div>
+
+      {/* Two equal halves so screen-center sits at the midpoint of the gap
+          between numena's right edge and Wildcat's left edge. Each logo shows
+          its own info left-aligned just above it. */}
+      <div className="absolute inset-x-0 bottom-16 flex items-end">
+        <div className="flex flex-1 justify-end pr-8">
+          <LogoWithInfo
+            company={companies[0]}
+            active={hovered === companies[0]}
+            onEnter={enter(companies[0])}
+            onLeave={leave}
+          />
+        </div>
+        <div className="flex flex-1 justify-start pl-8">
+          <LogoWithInfo
+            company={companies[1]}
+            active={hovered === companies[1]}
+            onEnter={enter(companies[1])}
+            onLeave={leave}
+          />
+        </div>
+      </div>
+    </main>
   );
 }
