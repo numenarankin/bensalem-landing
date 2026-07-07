@@ -122,21 +122,32 @@ function LogoWithInfo({
 }) {
   return (
     <div className="relative" onMouseEnter={onEnter} onMouseLeave={onLeave}>
-      {/* Info sits just above the logo, left edge aligned to the logo. The
-          `pb-4` (not a margin) keeps the panel's box flush with the logo so
-          the cursor can bridge from logo → card without a dead gap; enabling
-          pointer events while active lets the links be clicked. */}
+      {/* Hover details — desktop only. Hidden on mobile (no hover), where the
+          logo is just a link to the company site. `pb-4` (not a margin) keeps
+          the panel flush with the logo so the cursor can bridge logo → card;
+          pointer events while active let the panel's links be clicked. */}
       <div
-        className={`transition-opacity duration-200 ${
+        className={`absolute bottom-full left-0 hidden w-max max-w-[80vw] pb-4 transition-opacity duration-200 sm:block ${
           active
             ? "pointer-events-auto opacity-100"
             : "pointer-events-none opacity-0"
-        } fixed inset-x-6 bottom-28 max-w-none sm:absolute sm:inset-x-auto sm:bottom-full sm:left-0 sm:w-max sm:max-w-[80vw] sm:pb-4`}
+        }`}
       >
         <CompanyDetails company={company} />
       </div>
 
-      <div className="flex cursor-default items-center gap-2">
+      {/* The logo links to the company site. On desktop (>=sm) we suppress the
+          navigation so hover-to-reveal stays the interaction; on mobile (no
+          hover) a tap navigates. */}
+      <a
+        href={company.website}
+        rel="noreferrer"
+        onClick={(e) => {
+          if (window.matchMedia("(min-width: 640px)").matches)
+            e.preventDefault();
+        }}
+        className="flex cursor-default items-center gap-2"
+      >
         <Image
           src={company.logo}
           alt={`${company.name} logo`}
@@ -149,7 +160,7 @@ function LogoWithInfo({
         <span className="text-[1.5rem] font-medium leading-none tracking-tight">
           {company.name}
         </span>
-      </div>
+      </a>
     </div>
   );
 }
